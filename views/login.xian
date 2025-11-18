@@ -1,0 +1,174 @@
+<main class="grid min-h-[calc(100dvh-160px)] grid-cols-1 lg:grid-cols-2">
+  <!-- LEFT: welcome -->
+  <section class="order-2 lg:order-1 flex items-center">
+    <div class="w-full px-8 py-12 sm:px-12 lg:px-16">
+      <h1 id="welcome" class="mb-4 text-5xl font-extrabold tracking-tight sm:text-6xl">Welcome!</h1>
+      <p class="max-w-md text-white/80">
+        Request certificates, track applications, and verify resident records in a secure,
+        centralized system with audit-ready logs for officials.
+      </p>
+      <a href="/learn-more" class="mt-8 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/15 hover:ring-white/30">
+        Learn more
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- RIGHT: sign-in card -->
+  <section class="order-1 lg:order-2 flex items-center justify-center p-6 sm:p-10">
+    <div id="card" class="w-full max-w-md translate-y-4 opacity-0 rounded-2xl border border-white/10 bg-white/10 p-8 text-white shadow-2xl backdrop-blur-md transition-all duration-700 ease-out">
+      <h2 id="signinTitle" class="text-center text-2xl font-semibold tracking-tight">Sign in</h2>
+
+      <!-- SweetAlert handles messages; form posts via fetch -->
+      <form id="loginForm" method="POST" action="/login" class="space-y-4">
+        <div>
+          <label class="mb-1 block text-sm text-white/80">User Name</label>
+          <input
+            type="text"
+            name="username"
+            autocomplete="username"
+            required
+            class="w-full rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-white placeholder-white/40 outline-none backdrop-blur transition focus:border-white/30 focus:ring-2 focus:ring-white/20"
+            placeholder="e.g. juan.delacruz"
+          />
+        </div>
+
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="block text-sm text-white/80">Password</label>
+            <a href="/forgot" class="text-xs text-white/60 underline decoration-white/30 underline-offset-4 hover:text-white">Forgot?</a>
+          </div>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            class="w-full rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-white placeholder-white/40 outline-none backdrop-blur transition focus:border-white/30 focus:ring-2 focus:ring-white/20"
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="group w-full rounded-xl bg-gradient-to-r from-orange-500 to-fuchsia-600 py-2.5 font-medium text-white shadow-lg shadow-fuchsia-900/20 transition hover:brightness-110 active:brightness-95 focus:outline-none focus:ring-2 focus:ring-white/30"
+        >
+          <span class="inline-block transition-transform duration-300 group-hover:-translate-y-0.5">Submit</span>
+        </button>
+        <p class="text-center text-sm text-white/60 mt-3">
+  Don’t have an account?
+  <a href="/register" class="text-fuchsia-300 underline decoration-fuchsia-400/40 underline-offset-4 hover:text-white transition">
+    Register here
+  </a>
+</p>
+
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- SweetAlert + inline script -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  // Respect reduced motion
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fade-in card
+  const card = document.getElementById('card');
+  requestAnimationFrame(() => {
+    if (!prefersReduced && card) {
+      card.classList.remove('translate-y-4', 'opacity-0');
+    } else if (card) {
+      card.style.opacity = 1;
+      card.style.transform = 'none';
+    }
+  });
+
+  // Animate "Sign in" title (center-outward)
+  (function (el) {
+    if (!el) return;
+    const text = el.textContent;
+    el.textContent = "";
+    text.split("").forEach((ch) => {
+      const s = document.createElement("span");
+      s.textContent = ch;
+      s.style.display = "inline-block";
+      s.style.opacity = "0";
+      s.style.transform = "translateY(8px)";
+      el.appendChild(s);
+    });
+    if (prefersReduced) {
+      el.querySelectorAll("span").forEach((s) => {
+        s.style.opacity = 1;
+        s.style.transform = "none";
+      });
+      return;
+    }
+    const chars = [...el.querySelectorAll("span")];
+    const mid = Math.floor(chars.length / 2);
+    chars.forEach((s, i) => {
+      const d = Math.abs(i - mid);
+      setTimeout(() => {
+        s.style.transition = "transform 420ms cubic-bezier(.2,.8,.2,1), opacity 420ms ease";
+        s.style.opacity = "1";
+        s.style.transform = "translateY(0)";
+      }, 60 * d);
+    });
+  })(document.getElementById("signinTitle"));
+
+  // AJAX login + SweetAlert
+  (function () {
+    const form = document.getElementById('loginForm');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Tactile press effect
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn && !prefersReduced) {
+        btn.style.transform = 'translateY(1px) scale(0.99)';
+        setTimeout(() => (btn.style.transform = ''), 180);
+      }
+
+      const payload = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json();
+
+        if (!result || result.status === 'error') {
+          return Swal.fire({
+            icon: 'error',
+            title: 'Login Failed',
+            text: (result && result.message) ? result.message : 'Invalid login. Please try again.',
+            confirmButtonColor: '#ef4444'
+          });
+        }
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Welcome!',
+          text: 'Login successful.',
+          confirmButtonColor: '#10b981'
+        });
+
+        window.location.href = '/dashboard';
+      } catch (err) {
+        console.error(err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Server Error',
+          text: 'Please try again later.',
+          confirmButtonColor: '#ef4444'
+        });
+      }
+    });
+  })();
+</script>

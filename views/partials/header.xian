@@ -1,0 +1,9 @@
+<header class="flex items-center justify-between px-6 py-4">
+  <div class="flex items-center gap-3">
+    <div class="grid h-10 w-10 place-items-center rounded-xl bg-white/10 backdrop-blur ring-1 ring-white/20">🏛️</div>
+    <div>
+      <h1 class="text-lg font-semibold tracking-tight">Barangay Poblacion</h1>
+      <p class="text-xs text-white/70">Resident & Document Services</p>
+    </div>
+  </div>
+</header>
